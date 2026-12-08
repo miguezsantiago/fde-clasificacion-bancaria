@@ -1,0 +1,8 @@
+# PE1: relevamiento con datos reales. Queda local, nunca en el repo (el repo pasa a público en la PE10).
+pe1/
+
+# Python y secretos (desde la PE2)
+.env
+__pycache__/
+*.pyc
+.venv/
