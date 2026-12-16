@@ -71,7 +71,7 @@ Cada pre-entrega la sube Santi a la plataforma cuando está completa. Nunca se s
 | PE | Qué se sube | Fecha límite | Estado |
 |---|---|---|---|
 | PE1 | PDF `FDE_PE1_Miguez_Santiago.pdf` (3–4 páginas, sin código) | 09/12/2026 | ✅ Entregada |
-| PE2 | Link al repo con la etiqueta `pe2` + PDF `entregas/pe2/FDE_PE2_Miguez_Santiago.pdf` (2 páginas) | `A CONFIRMAR` | Lista para subir |
+| PE2 | Link al repo con la etiqueta `pe2` + PDF `entregas/pe2/FDE_PE2_Miguez_Santiago.pdf` (2 páginas) | 16/12/2026 | ✅ Entregada |
 | PE3–PE8 | Link al repo con la etiqueta de cada entrega (`pe3`…`pe8`) + PDF si lo piden | `A CONFIRMAR` | — |
 | PE9 | PDF del kit de traspaso y ROI (3–5 páginas) | `A CONFIRMAR` | — |
 | PE10 | Repo **público** con la etiqueta `final` + PDF del dossier + link a la demo | `A CONFIRMAR` | — |
