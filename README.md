@@ -3,7 +3,7 @@
 Cierre semanal de caja automático: del extracto bancario al tablero de saldos, para una agencia de paid media.
 
 - **Datos:** ficticios. Se parte de números reales desfigurados (factor no redondo + variación ±15% por fila). Nombres, CUITs, proveedores y fechas se reemplazan.
-- **Repo:** privado hasta la PE10, donde pasa a ser **público**. No se sube nada real: ni datos, ni nombres, ni la estructura real de códigos.
+- **Repo:** **público** desde la PE2 (16/12/2026), para que el equipo docente pueda revisarlo. No se sube nada real: ni datos, ni nombres, ni la estructura real de códigos.
 - **Vínculo con btw:** lo aprendido en cada módulo se pasa, ya abstraído, a `btw-metodo` (ver su `ROADMAP.md`).
 
 ## PE1 · Ficha del caso (entregada 09/12/2026)
