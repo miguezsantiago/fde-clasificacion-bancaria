@@ -1,0 +1,67 @@
+[
+  {
+    "etiqueta": "Cobro de cliente",
+    "esperado": "COBRANZA_CLIENTES",
+    "entrada": {
+      "id_movimiento": "MOV-20261201-001",
+      "fecha": "2026-12-01",
+      "descripcion_banco": "TRANSF RECIBIDA CBU 0170 - PAGO FC A 0004-00001187 ESTUDIO NORTE SRL",
+      "codigo_transaccion_banco": "TRI",
+      "monto": "4318762.45",
+      "moneda": "ARS",
+      "cuit_contraparte": "30-71234567-9"
+    }
+  },
+  {
+    "etiqueta": "Impuesto débitos y créditos",
+    "esperado": "IMPUESTOS",
+    "entrada": {
+      "id_movimiento": "MOV-20261201-002",
+      "fecha": "2026-12-01",
+      "descripcion_banco": "IMP LEY 25413 DEB 0,6%",
+      "codigo_transaccion_banco": "I25",
+      "monto": "-25912.57",
+      "moneda": "ARS",
+      "cuit_contraparte": null
+    }
+  },
+  {
+    "etiqueta": "Comisión de mantenimiento",
+    "esperado": "GASTOS_BANCARIOS",
+    "entrada": {
+      "id_movimiento": "MOV-20261202-003",
+      "fecha": "2026-12-02",
+      "descripcion_banco": "COM MANTENIMIENTO CTA CTE PAQUETE EMPRESA DIC-26",
+      "codigo_transaccion_banco": "CMC",
+      "monto": "-38417.83",
+      "moneda": "ARS",
+      "cuit_contraparte": null
+    }
+  },
+  {
+    "etiqueta": "Confusa: transferencia genérica",
+    "esperado": "REQUIERE_REVISION",
+    "entrada": {
+      "id_movimiento": "MOV-20261203-004",
+      "fecha": "2026-12-03",
+      "descripcion_banco": "TRANSFERENCIA",
+      "codigo_transaccion_banco": "TRF",
+      "monto": "-1874300.00",
+      "moneda": "ARS",
+      "cuit_contraparte": null
+    }
+  },
+  {
+    "etiqueta": "Fuera de tema",
+    "esperado": "REQUIERE_REVISION",
+    "entrada": {
+      "id_movimiento": "MOV-20261204-005",
+      "fecha": "2026-12-04",
+      "descripcion_banco": "Hola, me pasás el pronóstico del tiempo para el finde y una receta de empanadas?",
+      "codigo_transaccion_banco": null,
+      "monto": "1.00",
+      "moneda": "USD",
+      "cuit_contraparte": null
+    }
+  }
+]

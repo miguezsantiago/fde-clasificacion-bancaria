@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>FDE · PE2 · Motor LLM base · Santiago Miguez</title>
+<style>
+  @page { size: A4; margin: 9mm 11mm 9mm 11mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 8.3pt; line-height: 1.27; color: #1d1d1f; margin: 0; }
+  header { border-bottom: 2px solid #1d1d1f; padding-bottom: 6px; margin-bottom: 8px; }
+  .kicker { font-size: 7.6pt; letter-spacing: .08em; text-transform: uppercase; color: #6b6b6b; }
+  h1 { font-size: 15pt; margin: 2px 0 3px; line-height: 1.15; }
+  .meta { font-size: 8pt; color: #444; }
+  h2 { font-size: 10pt; margin: 7px 0 3px; padding-bottom: 2px; border-bottom: 1px solid #d0d0d0; }
+  h2 span { color: #8a8a8a; font-weight: 600; margin-right: 6px; }
+  p { margin: 3px 0 5px; }
+  table { width: 100%; border-collapse: collapse; margin: 2px 0 4px; font-size: 7.8pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #d6d6d6; padding: 1.5px 4px; vertical-align: top; text-align: left; }
+  th { background: #f2f2f2; font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.avg td { background: #f2f2f2; font-weight: 600; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8pt; background: #f2f2f2; padding: 0 2px; border-radius: 2px; }
+  pre.term { font-family: Consolas, "Cascadia Mono", monospace; font-size: 6.3pt; line-height: 1.2; background: #1e1e1e; color: #e6e6e6;
+             padding: 6px 8px; border-radius: 4px; margin: 3px 0 6px; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; }
+  pre.term .cmd { color: #9cdcfe; }
+  pre.term .warn { color: #e5c07b; }
+  pre.term .err { color: #f28b82; }
+  pre.term .ok { color: #81c995; }
+  pre.term.two { column-count: 2; column-gap: 14px; }
+  .cols { display: flex; gap: 10px; }
+  .cols > div { flex: 1; min-width: 0; }
+  ul { margin: 3px 0 5px 16px; padding: 0; }
+  li { margin: 1.5px 0; }
+  .note { font-size: 7.9pt; color: #555; }
+  .kpi { border-left: 3px solid #1d1d1f; padding: 3px 9px; margin: 5px 0; background: #fafafa; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Forward Deployed Engineer · Pre-Entrega 2 · Motor LLM base y validación estructurada</div>
+  <h1>Cierre semanal de caja: clasificador de movimientos bancarios</h1>
+  <div class="meta">Santiago Miguez · Repo: <b>github.com/miguezsantiago/fde-clasificacion-bancaria</b> (etiqueta <code>pe2</code>) · Diciembre 2026 · Datos ficticios</div>
+</header>
+
+<p>El motor recibe un movimiento del extracto bancario, se lo pasa a Claude con un prompt de plantilla y devuelve un código de cashflow validado con Pydantic, más su costo y su latencia. Sale de la historia <b>H1</b> de la PE1: <i>“quiero que el cashflow semanal se arme solo y me deje únicamente los casos dudosos”</i>.</p>
+
+<h2><span>01</span>Contrato de datos (<code>src/contrato.py</code>)</h2>
+<div class="cols">
+<div>
+<table>
+  <tr><th colspan="2">Entrada · un movimiento del extracto</th></tr>
+  <tr><td><code>id_movimiento</code></td><td>patrón <code>MOV-AAAAMMDD-NNN</code></td></tr>
+  <tr><td><code>fecha</code></td><td>fecha, no futura</td></tr>
+  <tr><td><code>descripcion_banco</code></td><td>texto, 3 a 200 caracteres</td></tr>
+  <tr><td><code>codigo_transaccion_banco</code></td><td>opcional, patrón <code>[A-Z0-9]{2,6}</code></td></tr>
+  <tr><td><code>monto</code></td><td>decimal ≠ 0 (negativo = egreso)</td></tr>
+  <tr><td><code>moneda</code></td><td>Enum: <code>ARS</code> · <code>USD</code></td></tr>
+  <tr><td><code>cuit_contraparte</code></td><td>opcional, patrón <code>NN-NNNNNNNN-N</code>. <b>Nunca se envía al modelo</b></td></tr>
+</table>
+</div>
+<div>
+<table>
+  <tr><th colspan="2">Salida · lo que tiene que devolver el modelo</th></tr>
+  <tr><td><code>id_movimiento</code></td><td>mismo patrón y <b>igual al de la entrada</b></td></tr>
+  <tr><td><code>confianza</code></td><td>número de 0 a 1</td></tr>
+  <tr><td><code>codigo_cashflow</code></td><td>Enum cerrado: 10 códigos + <code>REQUIERE_REVISION</code></td></tr>
+  <tr><td><code>requiere_revision</code></td><td>booleano</td></tr>
+  <tr><td><code>motivo</code></td><td>texto, 15 a 300 caracteres</td></tr>
+  <tr><th colspan="2">Reglas de negocio</th></tr>
+  <tr><td colspan="2">① Confianza &lt; 0,8 ⇒ el código tiene que ser <code>REQUIERE_REVISION</code> (criterio de evidencia de la PE1). ② El código tiene que ser coherente con el signo del monto (una cobranza no puede ser un débito). ③ <code>REQUIERE_REVISION</code> ⇒ <code>requiere_revision = true</code>. Campos extra: rechazados.</td></tr>
+</table>
+</div>
+</div>
+
+<h2><span>02</span>Ejecución exitosa y error de API · salida real de la terminal</h2>
+<div class="cols">
+<div><pre class="term">{{EXITO}}</pre></div>
+<div><pre class="term">{{ERROR_API}}</pre>
+<p class="note">Caída de red simulada con <code>--simular sin-conexion</code>. También se capturan el límite de uso (429), la credencial inválida y la cuenta sin crédito, cada uno con su propio tipo de error.</p></div>
+</div>
+
+<h2><span>03</span>Ejecución con error de validación · salida real de la terminal</h2>
+<p class="note">La falla se provoca a propósito con <code>--simular salida-invalida</code>: el motor llama de verdad a la API pero reemplaza la respuesta por una que rompe el contrato. Así se ve el registro por campo, el reintento y el error estructurado.</p>
+<pre class="term">{{ERROR_VAL_LOG}}</pre>
+<pre class="term two">{{ERROR_VAL_JSON}}</pre>
+
+<h2><span>04</span>Medición · 5 consultas reales (<code>python src/motor.py</code>)</h2>
+<p>Tokens tomados del campo <code>usage</code> de cada respuesta. Costo con los precios publicados de Claude Opus 5.5: USD 4 por millón de tokens de entrada y USD 20 por millón de salida. Latencia: de la llamada a la salida validada, en ms.</p>
+{{TABLA}}
+<div class="kpi">
+<b>Contra el KPI técnico de la PE1</b> (meta: 98% de acierto y no más de 2% de movimientos sin clasificar o provisorios):
+<ul>
+  <li><b>Acierto 5/5.</b> Los 3 movimientos con evidencia quedaron bien clasificados y los 2 dudosos (confuso y fuera de tema) fueron a revisión en vez de inventar un código. Es lo que pide el criterio de evidencia de H1.</li>
+  <li>El 40% a revisión no se compara con la meta del 2%: la muestra se armó con 2 casos dudosos a propósito. La meta se mide en la PE6 con el set de 50 movimientos etiquetados a mano.</li>
+  <li><b>Proyección:</b> con una mediana de 19 movimientos por semana, el motor cuesta ≈ USD 0,17 y tarda ≈ 40 s por semana. Hoy el proceso lleva 5–6 h, y la meta de negocio es 0,5 h.</li>
+</ul>
+</div>
+
+<h2><span>05</span>Decisiones y trade-offs</h2>
+<p><b>Modelo: Claude Opus 5.5 con esfuerzo bajo.</b> Corrí las mismas 5 consultas con Claude Haiku 5.5. Acertó 5/5 a USD {{HAIKU_COSTO}} por movimiento ({{HAIKU_X}} veces más barato) y con {{HAIKU_LAT}} ms de latencia media. Con 5 casos los dos modelos empatan, así que la diferencia no se ve acá. Elegí Opus porque el valor del sistema está en el 9% gris, que es donde clasificar mal sale caro (distorsiona el cashflow con el que se decide). El costo semanal es irrelevante frente a una jornada de trabajo. El modelo se cambia con una variable de <code>.env</code> (<code>MODELO</code>), así que en la PE6 lo decide un A/B sobre los 50 casos etiquetados.</p>
+<p><b>Prompt de sistema</b> (<code>src/prompts/sistema.txt</code>, separado del código). Fija cuatro cosas: (1) la regla principal: <i>“ante la duda, REQUIERE_REVISION”</i>, con el porqué (un error distorsiona el cashflow; una revisión cuesta un minuto); (2) la lista cerrada de códigos, con el signo esperado de cada uno; (3) cómo decidir: las descripciones genéricas como “TRANSFERENCIA” no alcanzan, y lo que no es un movimiento se marca <i>“Fuera de alcance”</i>; (4) el formato JSON exacto. El mensaje del usuario (<code>usuario.txt</code>) solo completa los datos del movimiento.</p>
+<p><b>Cuando la salida no valida:</b> el motor registra cada campo que falló y su valor y reintenta <b>una sola vez</b>, pasándole al modelo su respuesta anterior y los errores. Si vuelve a fallar, devuelve un <code>ErrorMotor</code> de tipo <code>VALIDACION</code> con la lista de campos, y el movimiento queda para revisión humana. <b>Nunca se carga un código que no pasó el contrato.</b> Los errores de la API los reintenta 2 veces el SDK (espera exponencial) y después terminan también en un <code>ErrorMotor</code> tipificado, sin cortar el resto del extracto.</p>
+<p><b>Privacidad:</b> el CUIT de la contraparte se valida en la entrada pero no sale hacia el proveedor del modelo. Solo se informa si el banco lo trajo (riesgo 3 de la PE1).</p>
+
+<h2><span>06</span>Repositorio · <code>.env</code> en <code>.gitignore</code>, sin claves subidas, README para correrlo desde un clon limpio</h2>
+<div class="cols">
+<div>
+<pre class="term two">{{ARBOL}}</pre>
+</div>
+<div>
+<pre class="term"><span class="cmd">&gt; Get-Content .env.example</span>
+{{ENV_EXAMPLE}}
+<span class="cmd">&gt; Get-Content .gitignore</span>
+{{GITIGNORE}}</pre>
+</div>
+</div>
+</body>
+</html>

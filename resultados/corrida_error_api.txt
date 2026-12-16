@@ -1,0 +1,26 @@
+Modelo: claude-opus-5-5 · esfuerzo: low · SIMULACIÓN: sin-conexion
+
+[1] Cobro de cliente · MOV-20261201-001
+  10:53:37 ERROR API_SIN_CONEXION · No se pudo conectar con la API (sin red o timeout).
+{
+  "resultado": {
+    "ok": false,
+    "tipo": "API_SIN_CONEXION",
+    "id_movimiento": "MOV-20261201-001",
+    "mensaje": "No se pudo conectar con la API (sin red o timeout).",
+    "campos_fallidos": [],
+    "accion": "El movimiento queda como REQUIERE_REVISION para una persona."
+  },
+  "medicion": {
+    "modelo": "claude-opus-5-5",
+    "intentos": 1,
+    "tokens_entrada": 0,
+    "tokens_salida": 0,
+    "costo_usd": 0.0,
+    "latencia_ms": 2044
+  }
+}
+
+# | Consulta                         | Esperado            | Obtenido            | ¿Validó? | Tokens (ent/sal) | Costo USD | Latencia ms
+--------------------------------------------------------------------------------------------------------------------------------------------
+1 | Cobro de cliente                 | COBRANZA_CLIENTES   | ERROR API_SIN_CONEX | no       |      0 / 0       |   0.00000 |        2044

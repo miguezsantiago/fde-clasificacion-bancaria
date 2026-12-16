@@ -1,0 +1,9 @@
+Clasificá este movimiento del extracto:
+
+- id_movimiento: $id_movimiento
+- fecha: $fecha
+- descripción del banco: $descripcion_banco
+- código de transacción del banco: $codigo_transaccion_banco
+- monto: $monto $moneda
+- CUIT de la contraparte: $cuit_contraparte
+$nota_reintento

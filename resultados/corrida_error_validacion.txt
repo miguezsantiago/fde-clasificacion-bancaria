@@ -1,0 +1,49 @@
+Modelo: claude-opus-5-5 · esfuerzo: low · SIMULACIÓN: salida-invalida
+
+[1] Cobro de cliente · MOV-20261201-001
+  10:53:13 WARNING Intento 1 · validación falló en 'confianza': Input should be less than or equal to 1 (recibido: 1.4)
+  10:53:13 WARNING Intento 1 · validación falló en 'codigo_cashflow': Input should be 'COBRANZA_CLIENTES', 'OTROS_INGRESOS', 'PAGO_PROVEEDORES_MEDIOS', 'PAGO_PROVEEDORES_SERVICIOS', 'SUELDOS_Y_CARGAS', 'IMPUESTOS', 'GASTOS_BANCARIOS', 'FINANCIEROS', 'RETIRO_SOCIOS', 'INTERNO_SIN_FLUJO' or 'REQUIERE_REVISION' (recibido: PAGOS_VARIOS)
+  10:53:13 WARNING Intento 1 · validación falló en 'motivo': String should have at least 15 characters (recibido: ok)
+  10:53:13 INFO Reintentando una vez con el detalle de los campos que fallaron...
+  10:53:15 WARNING Intento 2 · validación falló en 'confianza': Input should be less than or equal to 1 (recibido: 1.4)
+  10:53:15 WARNING Intento 2 · validación falló en 'codigo_cashflow': Input should be 'COBRANZA_CLIENTES', 'OTROS_INGRESOS', 'PAGO_PROVEEDORES_MEDIOS', 'PAGO_PROVEEDORES_SERVICIOS', 'SUELDOS_Y_CARGAS', 'IMPUESTOS', 'GASTOS_BANCARIOS', 'FINANCIEROS', 'RETIRO_SOCIOS', 'INTERNO_SIN_FLUJO' or 'REQUIERE_REVISION' (recibido: PAGOS_VARIOS)
+  10:53:15 WARNING Intento 2 · validación falló en 'motivo': String should have at least 15 characters (recibido: ok)
+  10:53:15 ERROR VALIDACION · MOV-20261201-001 quedó sin clasificar
+{
+  "resultado": {
+    "ok": false,
+    "tipo": "VALIDACION",
+    "id_movimiento": "MOV-20261201-001",
+    "mensaje": "La salida del modelo no pasó la validación en 2 intentos.",
+    "campos_fallidos": [
+      {
+        "campo": "confianza",
+        "problema": "Input should be less than or equal to 1",
+        "valor_recibido": "1.4"
+      },
+      {
+        "campo": "codigo_cashflow",
+        "problema": "Input should be 'COBRANZA_CLIENTES', 'OTROS_INGRESOS', 'PAGO_PROVEEDORES_MEDIOS', 'PAGO_PROVEEDORES_SERVICIOS', 'SUELDOS_Y_CARGAS', 'IMPUESTOS', 'GASTOS_BANCARIOS', 'FINANCIEROS', 'RETIRO_SOCIOS', 'INTERNO_SIN_FLUJO' or 'REQUIERE_REVISION'",
+        "valor_recibido": "PAGOS_VARIOS"
+      },
+      {
+        "campo": "motivo",
+        "problema": "String should have at least 15 characters",
+        "valor_recibido": "ok"
+      }
+    ],
+    "accion": "El movimiento queda como REQUIERE_REVISION para una persona."
+  },
+  "medicion": {
+    "modelo": "claude-opus-5-5",
+    "intentos": 2,
+    "tokens_entrada": 3101,
+    "tokens_salida": 316,
+    "costo_usd": 0.018724,
+    "latencia_ms": 4734
+  }
+}
+
+# | Consulta                         | Esperado            | Obtenido            | ¿Validó? | Tokens (ent/sal) | Costo USD | Latencia ms
+--------------------------------------------------------------------------------------------------------------------------------------------
+1 | Cobro de cliente                 | COBRANZA_CLIENTES   | ERROR VALIDACION    | no       |   3101 / 316     |   0.01872 |        4734

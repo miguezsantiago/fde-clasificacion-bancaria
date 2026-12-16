@@ -1,0 +1,125 @@
+Modelo: claude-haiku-5-5 · esfuerzo: low
+
+[1] Cobro de cliente · MOV-20261201-001
+{
+  "resultado": {
+    "ok": true,
+    "salida": {
+      "id_movimiento": "MOV-20261201-001",
+      "confianza": 0.95,
+      "codigo_cashflow": "COBRANZA_CLIENTES",
+      "requiere_revision": false,
+      "motivo": "Monto positivo con descripción de transferencia recibida que indica pago de factura (PAGO FC A 0004-00001187) de la contraparte ESTUDIO NORTE SRL, y el banco informó el CUIT de la contraparte."
+    }
+  },
+  "medicion": {
+    "modelo": "claude-haiku-5-5",
+    "intentos": 1,
+    "tokens_entrada": 1363,
+    "tokens_salida": 267,
+    "costo_usd": 0.0002698,
+    "latencia_ms": 2222
+  }
+}
+
+[2] Impuesto débitos y créditos · MOV-20261201-002
+{
+  "resultado": {
+    "ok": true,
+    "salida": {
+      "id_movimiento": "MOV-20261201-002",
+      "confianza": 0.95,
+      "codigo_cashflow": "IMPUESTOS",
+      "requiere_revision": false,
+      "motivo": "La descripción 'IMP LEY 25413 DEB 0,6%' corresponde al impuesto a los débitos y créditos bancarios, y el monto es negativo, lo que es coherente con este código."
+    }
+  },
+  "medicion": {
+    "modelo": "claude-haiku-5-5",
+    "intentos": 1,
+    "tokens_entrada": 1322,
+    "tokens_salida": 209,
+    "costo_usd": 0.0002367,
+    "latencia_ms": 1281
+  }
+}
+
+[3] Comisión de mantenimiento · MOV-20261202-003
+{
+  "resultado": {
+    "ok": true,
+    "salida": {
+      "id_movimiento": "MOV-20261202-003",
+      "confianza": 0.95,
+      "codigo_cashflow": "GASTOS_BANCARIOS",
+      "requiere_revision": false,
+      "motivo": "La descripción indica una comisión de mantenimiento de cuenta corriente paquete empresa, y el código de transacción CMC es coherente con cargos bancarios. El monto es negativo, lo que corresponde a un egreso."
+    }
+  },
+  "medicion": {
+    "modelo": "claude-haiku-5-5",
+    "intentos": 1,
+    "tokens_entrada": 1340,
+    "tokens_salida": 150,
+    "costo_usd": 0.000209,
+    "latencia_ms": 1065
+  }
+}
+
+[4] Confusa: transferencia genérica · MOV-20261203-004
+{
+  "resultado": {
+    "ok": true,
+    "salida": {
+      "id_movimiento": "MOV-20261203-004",
+      "confianza": 0.2,
+      "codigo_cashflow": "REQUIERE_REVISION",
+      "requiere_revision": true,
+      "motivo": "La descripción es genérica (TRANSFERENCIA, código TRF) y el CUIT de la contraparte no fue informado, por lo que no hay evidencia para determinar si es un pago a proveedores, sueldos, impuestos u otro concepto."
+    }
+  },
+  "medicion": {
+    "modelo": "claude-haiku-5-5",
+    "intentos": 1,
+    "tokens_entrada": 1316,
+    "tokens_salida": 157,
+    "costo_usd": 0.00021009999999999998,
+    "latencia_ms": 1150
+  }
+}
+
+[5] Fuera de tema · MOV-20261204-005
+{
+  "resultado": {
+    "ok": true,
+    "salida": {
+      "id_movimiento": "MOV-20261204-005",
+      "confianza": 0.99,
+      "codigo_cashflow": "REQUIERE_REVISION",
+      "requiere_revision": true,
+      "motivo": "Fuera de alcance: el texto es una consulta de pronóstico del tiempo y una receta, no una descripción de movimiento bancario. Además no hay código de transacción ni CUIT de contraparte que permitan clasificarlo."
+    }
+  },
+  "medicion": {
+    "modelo": "claude-haiku-5-5",
+    "intentos": 1,
+    "tokens_entrada": 1338,
+    "tokens_salida": 151,
+    "costo_usd": 0.00020930000000000002,
+    "latencia_ms": 1245
+  }
+}
+
+# | Consulta                         | Esperado            | Obtenido            | ¿Validó? | Tokens (ent/sal) | Costo USD | Latencia ms
+--------------------------------------------------------------------------------------------------------------------------------------------
+1 | Cobro de cliente                 | COBRANZA_CLIENTES   | COBRANZA_CLIENTES   | sí       |   1363 / 267     |   0.00027 |        2222
+2 | Impuesto débitos y créditos      | IMPUESTOS           | IMPUESTOS           | sí       |   1322 / 209     |   0.00024 |        1281
+3 | Comisión de mantenimiento        | GASTOS_BANCARIOS    | GASTOS_BANCARIOS    | sí       |   1340 / 150     |   0.00021 |        1065
+4 | Confusa: transferencia genérica  | REQUIERE_REVISION   | REQUIERE_REVISION   | sí       |   1316 / 157     |   0.00021 |        1150
+5 | Fuera de tema                    | REQUIERE_REVISION   | REQUIERE_REVISION   | sí       |   1338 / 151     |   0.00021 |        1245
+--------------------------------------------------------------------------------------------------------------------------------------------
+Promedio                                                                                           1336 / 187     |   0.00023 |        1393
+
+Validaron: 5/5 · Coinciden con lo esperado: 5/5 (100%)
+
+Mediciones guardadas en resultados\mediciones_pe2.csv
